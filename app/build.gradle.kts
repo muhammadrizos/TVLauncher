@@ -19,6 +19,15 @@ android {
         versionName = ciName
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     signingConfigs {
         create("release") {
             val ks = System.getenv("ANDROID_KEYSTORE_FILE")

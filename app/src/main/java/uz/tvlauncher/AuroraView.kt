@@ -10,8 +10,8 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.view.Choreographer
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.View
 import kotlin.math.min
 import kotlin.math.sin

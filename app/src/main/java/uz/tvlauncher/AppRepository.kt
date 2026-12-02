@@ -38,30 +38,34 @@ class AppRepository(private val context: Context) {
     }
 
     private fun queryLaunchable(): List<AppEntry> {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val ris = pm.queryIntentActivities(intent, 0)
         val me = context.packageName
         val collator = Collator.getInstance()
-        val out = ArrayList<AppEntry>(ris.size)
-        for (ri in ris) {
-            val ai = ri.activityInfo ?: continue
-            val pkg = ai.packageName ?: continue
-            if (pkg == me) continue
-            val label = try { ri.loadLabel(pm)?.toString() ?: pkg } catch (t: Throwable) { pkg }
-            out.add(
-                AppEntry(
+        val byPackage = LinkedHashMap<String, AppEntry>()
+        for (category in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
+            for (ri in pm.queryIntentActivities(intent, 0)) {
+                val ai = ri.activityInfo ?: continue
+                val pkg = ai.packageName ?: continue
+                if (pkg == me || pkg in byPackage) continue
+                val label = try { ri.loadLabel(pm)?.toString() ?: pkg } catch (t: Throwable) { pkg }
+                byPackage[pkg] = AppEntry(
                     pkg = pkg,
                     label = label,
                     isSystem = ((ai.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0,
                     component = ComponentName(pkg, ai.name)
                 )
-            )
+            }
         }
+        val out = ArrayList(byPackage.values)
         out.sortWith(Comparator { a, b -> collator.compare(a.label, b.label) })
         return out
     }
 
-    fun launchIntent(pkg: String): Intent? = try { pm.getLaunchIntentForPackage(pkg) } catch (t: Throwable) { null }
+    fun launchIntent(entry: AppEntry): Intent? = try {
+        Intent(Intent.ACTION_MAIN).setComponent(entry.component)
+    } catch (t: Throwable) {
+        null
+    }
 
     fun iconAsync(pkg: String, onLoaded: (Drawable?) -> Unit) {
         val cached = iconCache.get(pkg)

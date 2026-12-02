@@ -67,6 +67,13 @@ class SettingsActivity : Activity() {
         addRow(getString(R.string.row_about), null) { showAbout() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::guardValue.isInitialized) {
+            guardValue.text = onOff(Prefs.get(this).guardEnabled)
+        }
+    }
+
     // ---------- Rows ----------
 
     private fun addRow(titleText: String, valueText: String?, onClick: () -> Unit): TextView {
@@ -182,7 +189,8 @@ class SettingsActivity : Activity() {
                 }
                 if (bounds.outWidth <= 0) throw IllegalStateException("bad image")
                 var sample = 1
-                while (bounds.outWidth / (sample * 2) >= resources.displayMetrics.widthPixels) sample *= 2
+                val target = maxOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
                 val opts = android.graphics.BitmapFactory.Options().apply {
                     inSampleSize = sample
                     inPreferredConfig = android.graphics.Bitmap.Config.RGB_565

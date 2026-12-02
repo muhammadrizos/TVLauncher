@@ -224,9 +224,9 @@ class MainActivity : Activity() {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(path, bounds)
                 if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("bad image")
-                val target = resources.displayMetrics.widthPixels
+                val target = maxOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
                 var sample = 1
-                while (bounds.outWidth / (sample * 2) >= target) sample *= 2
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
                 val opts = BitmapFactory.Options().apply {
                     inSampleSize = sample
                     inPreferredConfig = Bitmap.Config.RGB_565
@@ -361,9 +361,14 @@ class MainActivity : Activity() {
         try {
             row.addView(shellCard(getString(R.string.settings_card), R.drawable.ic_settings) { openShellSettings() })
             row.addView(shellCard(getString(R.string.cast_card), R.drawable.ic_cast) { openCast() })
-            repo.findXplore()?.let { row.addView(appCard(it)) }
+            val hidden = prefs.hiddenSet()
+            val added = HashSet<String>()
+            fun addApp(entry: AppRepository.AppEntry) {
+                if (entry.pkg !in hidden && added.add(entry.pkg)) row.addView(appCard(entry))
+            }
+            repo.findXplore()?.let(::addApp)
             for (pkg in prefs.featuredList()) {
-                apps.firstOrNull { it.pkg == pkg }?.let { row.addView(appCard(it)) }
+                apps.firstOrNull { it.pkg == pkg }?.let(::addApp)
             }
         } catch (t: Throwable) {
             // ignore
@@ -403,7 +408,7 @@ class MainActivity : Activity() {
 
     private fun openApp(entry: AppRepository.AppEntry) {
         try {
-            val intent = repo.launchIntent(entry.pkg) ?: throw IllegalStateException("no launch intent")
+            val intent = repo.launchIntent(entry) ?: throw IllegalStateException("no launch intent")
             startActivity(intent)
         } catch (t: Throwable) {
             toast(getString(R.string.cannot_open, entry.label))

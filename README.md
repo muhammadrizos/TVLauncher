@@ -13,10 +13,14 @@ Zero-dependency, 1 GB RAM uchun yengil, tarmoqqa ulanmaydi (INTERNET ruxsati yo'
 
 ## 1. APK olish
 Actions -> build -> Run workflow -> Artifacts -> TVLauncher-apk.
+Root Gradle sozlamalari shu papkada bor; GitHub Actions Gradle 8.9 va JDK 17 bilan build qiladi.
+GitHub'ga qo'lda yuklaganda papka ichidagi fayllarni repo ildiziga joyla; `pc\tools`, `pc\backups`,
+`*.keystore`, `keystore-base64.txt`, `local.properties` va APK fayllarini yuklama.
 
 ## 2. TV'ga birinchi o'rnatish
 ESKI v2 ni bir marta o'chirish SHART (yangi kalit!): X-plore -> Applications -> TVLauncher -> Uninstall.
-Keyin: PC brauzer http://192.168.0.106:1111 -> Upload APK -> TV'da X-plore -> APK -> Install.
+Keyin: TV va PC bir Wi-Fi tarmog'ida bo'lsin; X-plore Wi-Fi serverini (1111-port) yoqing va TV IP manzilidagi `http://TV_IP:1111` orqali APK'ni yuboring.
+`ANDROID_KEYSTORE_BASE64` sozlanmagan bo'lsa, build vaqtinchalik kalit ishlatadi; har build APK'si yangilash uchun mos kelmaydi va oldingi ilovani o'chirish talab qilinishi mumkin. Doimiy yangilash uchun yuqoridagi imzo kalitini bir marta sozlang.
 
 ## 3. Home qilish
 HOME tugmasi -> TV Launcher -> "Har doim/Always". Chiqmasa:
@@ -28,7 +32,7 @@ AirScreen APK'ni PC'da yuklab, X-plore orqali o'rnat. Shell'dagi AirScreen karta
 
 ## 5. PC yordamchisi (ixtiyoriy, ADB)
 pc\start.bat -> menyu. ADB yoqish: TV Sozlamalar -> Device Preferences -> About -> Build ustida OK x7 ->
-Developer options -> USB/Network debugging. Android 11+ da menyu [7] Pair (6 xonali kod).
+Developer options -> USB/Network debugging. Android 11+ da menyu [7] Pair: Pair device oynasidagi IP:PORT/kodni, keyin asosiy Wireless debugging oynasidagi ulanish IP:PORT'ni kiriting. Boshqa menyu amallarida yordamchi TV IP:PORT'ni so'raydi.
 Debloat [5] = reversibel (backup + pm install-existing bilan qaytadi).
 
 ## 6. Favqulodda chiqish
@@ -41,12 +45,13 @@ chiqsa: eski versiya boshqa kalit bilan imzolangan -> bir marta o'chirib o'rnat.
 ## 8. Muammolar
 - USB flash ko'rinmaydi -> normal bu firmware'da; X-plore (1111) ishlat.
 - ADB "unauthorized" -> TV'dagi ruxsat oynasida OK bos.
+- TV IP/port o'zgarsa, `pc\start.bat` yordamchisi so'raganda yangi IP:PORT kiriting.
 - Launcher qaytib ketti -> Settings'da "Launcher qaytaruvchi xizmat" ni yoq (Accessibility).
 - Sekinlik -> Settings -> Fon -> Statik.
 
 ## 9. Diagnostika
 Shell -> Sozlamalar -> Diagnostika -> Nusxa olish. Fayl: Download/TVLauncher-diagnostika.txt
-(PC brauzer http://192.168.0.106:1111 orqali o'qib yuborish mumkin).
+(PC'dan olish uchun TV IP manzilidagi X-plore Wi-Fi serveridan foydalaning).
 
 ## 10. Qat'iy qoidalar
 Root YO'Q, firmware/recovery flash YO'Q, telemetry YO'Q, tarmoq chaqiruvlari YO'Q.
