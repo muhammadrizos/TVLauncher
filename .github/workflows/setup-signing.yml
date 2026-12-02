@@ -1,0 +1,48 @@
+name: setup-signing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK 17 (for keytool)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate release keystore
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$STORE_PASS" ]; then
+            echo "First create secret ANDROID_KEYSTORE_PASSWORD (README step 0)."
+            exit 1
+          fi
+          keytool -genkeypair -v -keystore release.keystore -alias tvlauncher \
+            -keyalg RSA -keysize 2048 -validity 10950 \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -dname "CN=TV Launcher, OU=Personal, O=muhammadrizos, C=UZ"
+          base64 -w0 release.keystore > keystore-base64.txt
+
+      - name: Upload keystore (base64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: keystore-base64
+          path: keystore-base64.txt
+          retention-days: 1
+
+      - name: Summary
+        run: |
+          {
+            echo "## Next steps"
+            echo "1. Download artifact **keystore-base64**."
+            echo "2. Secret ANDROID_KEYSTORE_BASE64 = whole content of keystore-base64.txt."
+            echo "3. Delete this run and its artifact."
+            echo "4. Run **build**: APK is now signed with your stable key."
+          } >> "$GITHUB_STEP_SUMMARY"
