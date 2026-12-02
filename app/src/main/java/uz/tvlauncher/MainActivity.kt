@@ -128,13 +128,13 @@ class MainActivity : Activity() {
         content.addView(sectionLabel(getString(R.string.featured)))
 
         val hs = HorizontalScrollView(this).apply {
-            horizontalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
             setPadding(0, dp(6), 0, dp(10))
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         hs.addView(
             row,
-            HorizontalScrollView.LayoutParams(
+            ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
