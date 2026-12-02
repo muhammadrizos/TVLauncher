@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>TV Launcher - ADB yo'q qo'llanma</title>
+<style>
+  body { background:#0b1020; color:#e8eefc; font-family:Segoe UI,Arial,sans-serif; max-width:860px; margin:40px auto; padding:0 24px; line-height:1.6; }
+  h1 { color:#7dd3fc; } h2 { color:#a5b4fc; margin-top:36px; }
+  .card { background:rgba(255,255,255,.06); border-radius:14px; padding:18px 22px; margin:14px 0; }
+  b.tip { color:#fbbf24; }
+  code { background:#111a33; padding:2px 6px; border-radius:6px; color:#93c5fd; }
+</style>
+</head>
+<body>
+<h1>TV Launcher — ADB yo'q qo'llanma</h1>
+
+<div class="card"><b>Maqsad:</b> APK ni PC dan TV ga X-plore (port 1111) orqali o'tkazib o'rnatish.
+ADB umuman kerak emas.</div>
+
+<h2>1) APK ni yuklab olish</h2>
+<div class="card">github.com/muhammadrizos/TVLauncher → <b>Actions</b> → oxirgi yashil "build" run →
+<b>Artifacts</b> → <b>TVLauncher-apk</b> → zip ichidan <code>TVLauncher-latest.apk</code>.</div>
+
+<h2>2) X-plore orqali o'tkazish</h2>
+<div class="card">
+1. TV'da <b>X-plore</b> ni och → menyu → <b>Wi-Fi server / Start</b> (port <code>1111</code>).<br>
+2. PC brauzerida och: <code>http://192.168.0.106:1111</code><br>
+3. <b>Upload</b> tugmasi → APK faylni tanla → yuklanadi.<br>
+4. TV'da X-plore'da yuklangan APK'ni top (Downloads yoki X-plore papkasi).
+</div>
+
+<h2>3) O'rnatish</h2>
+<div class="card">APK ustida <b>OK</b> → <b>Install</b> → "Noma'lum manba" so'rasa ruxsat ber.
+ESKI v2 o'rnatilgan bo'lsa AVVAL o'chir (yangi imzo kaliti!).</div>
+
+<h2>4) Home qilish</h2>
+<div class="card">Pultdan <b>HOME</b> → "Home ilova tanlash" oynasi → <b>TV Launcher</b> →
+<b>Har doim / Always</b>.<br>
+Oyna chiqmasa: TV Sozlamalar → Ilovalar → <i>По умолчанию</i> → <i>Главный экран</i> → TV Launcher.</div>
+
+<h2>5) Agar ADB baribir kerak bo'lsa</h2>
+<div class="card">
+TV Sozlamalar → <i>Настройки устройства</i> → <i>Об устройстве</i> → <i>Сборка/Build</i> ustida OK ni <b>7 marta</b> bos →
+"Вы стали разработчиком" chiqadi → Orqaga → <b>Для разработчиков</b> → USB/Network debugging → Yoq.
+Keyin PC'da <code>pc\start.bat</code>.
+</div>
+
+<h2>6) Muhim eslatmalar</h2>
+<div class="card">
+<b class="tip">Qutqarish:</b> BACK + OK birga 5 sek = Home tanlash oynasi.<br>
+USB flash bu firmware'da ko'rinmasligi normal. Root va firmware flash HECH QACHON qilinmaydi.
+</div>
+</body>
+</html>

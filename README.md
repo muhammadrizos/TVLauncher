@@ -1,25 +1,52 @@
-# TV Launcher (Apple TV uslubida, yengil)
+# TV Launcher v3 - "Crystal Vision" uchun uy tizimi
 
-1 GB RAM'li Android TV uchun: toza fon, katta soat, ilova kartochkalari, fokus animatsiyasi.
-Tashqi kutubxona yo'q, shuning uchun juda yengil.
+Muallif: muhammadrizos. Apple-TV-uslubidagi ORIGINAL dizayn (Apple belgilari yo'q).
+Zero-dependency, 1 GB RAM uchun yengil, tarmoqqa ulanmaydi (INTERNET ruxsati yo'q!).
 
-## APK'ni onlayn yig'ish (kompyutersiz ham bo'ladi)
-1. github.com'da bepul akkaunt oching, yangi repository yarating.
-2. Shu papkadagi hamma fayllarni (`.github` papkasi bilan) repository'ga yuklang.
-3. Repository'da **Actions** bo'limiga kiring. Yig'ish o'zi boshlanadi (3-5 daqiqa).
-4. Tugagach, ish ichidan **TVLauncher-apk** artifact'ini yuklab oling va zip'ni oching.
-5. `app-debug.apk` ni flesh-kaga tashlang.
+## 0. Bir martalik: imzo kaliti (Secrets)
+1. Settings -> Secrets and variables -> Actions -> New repository secret:
+   - ANDROID_KEYSTORE_PASSWORD  (o'zing o'yla: harflar+raqamlar, min 12). BOSHQA parol secret KERAK EMAS.
+   - ANDROID_KEY_ALIAS = tvlauncher  (ixtiyoriy)
+2. Actions -> setup-signing -> Run workflow -> artifact `keystore-base64` yuklab ol.
+3. New repository secret: ANDROID_KEYSTORE_BASE64 = keystore-base64.txt matni (Ctrl+A, Ctrl+C).
+4. Shu workflow run'ni va artifactni O'CHIR.
 
-## TV'ga o'rnatish
-1. Flesh-kani TV'ga ulang.
-2. TV sozlamalaridan "Noma'lum manbalardan o'rnatish"ga ruxsat bering.
-3. Fayl menejer orqali `app-debug.apk` ni oching va o'rnating.
-4. Birinchi marta Home tugmasini bosganda "Doim" ni tanlab, TV Launcher'ni asosiy ekran qiling.
+## 1. APK olish
+Actions -> build -> Run workflow -> Artifacts -> TVLauncher-apk.
 
-## Boshqaruv
-- Yo'nalish tugmalari: ilovalar orasida yurish
-- OK: ilovani ochish
-- OK'ni uzoq bosish: ilova sozlamalari (o'chirish, keshni tozalash)
-- Oxirgi kartochka: TV sozlamalari
+## 2. TV'ga birinchi o'rnatish
+ESKI v2 ni bir marta o'chirish SHART (yangi kalit!): X-plore -> Applications -> TVLauncher -> Uninstall.
+Keyin: PC brauzer http://192.168.0.106:1111 -> Upload APK -> TV'da X-plore -> APK -> Install.
 
-Eslatma: bu faqat bosh ekran dizayni. Apple TV ilovasining o'zi 1 GB RAM'da baribir ishlamaydi.
+## 3. Home qilish
+HOME tugmasi -> TV Launcher -> "Har doim/Always". Chiqmasa:
+TV Sozlamalar -> Ilovalar -> По умолчанию -> Главный экран -> TV Launcher.
+Yoki PC yordamchisi: pc\start.bat -> menyu [3].
+
+## 4. AirScreen (iPhone ekrani)
+AirScreen APK'ni PC'da yuklab, X-plore orqali o'rnat. Shell'dagi AirScreen kartasi o'zi ochadi.
+
+## 5. PC yordamchisi (ixtiyoriy, ADB)
+pc\start.bat -> menyu. ADB yoqish: TV Sozlamalar -> Device Preferences -> About -> Build ustida OK x7 ->
+Developer options -> USB/Network debugging. Android 11+ da menyu [7] Pair (6 xonali kod).
+Debloat [5] = reversibel (backup + pm install-existing bilan qaytadi).
+
+## 6. Favqulodda chiqish
+BACK + OK birga 5 sek = "Home tanlash" oynasi. Settings'da ham bor. O'zingni hech qachon qamab qo'ymaysan.
+
+## 7. Yangilash
+Yangi APK shunchaki ustidan o'rnatiladi (bir xil kalit). Agar "INSTALL_FAILED_UPDATE_INCOMPATIBLE"
+chiqsa: eski versiya boshqa kalit bilan imzolangan -> bir marta o'chirib o'rnat.
+
+## 8. Muammolar
+- USB flash ko'rinmaydi -> normal bu firmware'da; X-plore (1111) ishlat.
+- ADB "unauthorized" -> TV'dagi ruxsat oynasida OK bos.
+- Launcher qaytib ketti -> Settings'da "Launcher qaytaruvchi xizmat" ni yoq (Accessibility).
+- Sekinlik -> Settings -> Fon -> Statik.
+
+## 9. Diagnostika
+Shell -> Sozlamalar -> Diagnostika -> Nusxa olish. Fayl: Download/TVLauncher-diagnostika.txt
+(PC brauzer http://192.168.0.106:1111 orqali o'qib yuborish mumkin).
+
+## 10. Qat'iy qoidalar
+Root YO'Q, firmware/recovery flash YO'Q, telemetry YO'Q, tarmoq chaqiruvlari YO'Q.
