@@ -53,7 +53,7 @@ class AuroraView(context: Context) : View(context) {
         }
     }
 
-    private val frameCallback = Choreographer.FrameCallback { frameTimeNanos ->
+    private val frameCallback: Choreographer.FrameCallback = Choreographer.FrameCallback { frameTimeNanos: Long ->
         val t = frameTimeNanos / 1_000_000L
         if (t - lastFrame >= frameIntervalMs) {
             lastFrame = t
