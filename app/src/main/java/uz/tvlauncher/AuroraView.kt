@@ -53,13 +53,15 @@ class AuroraView(context: Context) : View(context) {
         }
     }
 
-    private val frameCallback: Choreographer.FrameCallback = Choreographer.FrameCallback { frameTimeNanos: Long ->
-        val t = frameTimeNanos / 1_000_000L
-        if (t - lastFrame >= frameIntervalMs) {
-            lastFrame = t
-            invalidate()
+    private val frameCallback = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            val t = frameTimeNanos / 1_000_000L
+            if (t - lastFrame >= frameIntervalMs) {
+                lastFrame = t
+                invalidate()
+            }
+            if (running) Choreographer.getInstance().postFrameCallback(this)
         }
-        if (running) Choreographer.getInstance().postFrameCallback(frameCallback)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
