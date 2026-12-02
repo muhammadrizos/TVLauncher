@@ -1,62 +1,78 @@
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
+name: build
 
-// Version comes from CI (commit count). Local fallback below.
-val ciCode: Int = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 100
-val ciName: String = (project.findProperty("versionName") as String?) ?: "3.0.0"
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
 
-android {
-    namespace = "uz.tvlauncher"
-    compileSdk = 34
+permissions:
+  contents: read
 
-    defaultConfig {
-        applicationId = "uz.tvlauncher"
-        minSdk = 21
-        targetSdk = 34
-        versionCode = ciCode
-        versionName = ciName
-    }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - name: Checkout (full history for version code)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-    signingConfigs {
-        create("release") {
-            val ks = System.getenv("ANDROID_KEYSTORE_FILE")
-            val pass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            if (ks != null && pass != null && File(ks).exists()) {
-                storeFile = File(ks)
-                storePassword = pass
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "tvlauncher"
-                keyPassword = pass
-            }
-        }
-    }
+      - name: Restore signing keystore from secrets
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          mkdir -p signing
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > signing/release.keystore
+          echo "ANDROID_KEYSTORE_FILE=$PWD/signing/release.keystore" >> "$GITHUB_ENV"
 
-    buildTypes {
-        release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
-        }
-    }
+      - name: Generate temporary keystore (fallback until secrets are set)
+        if: ${{ env.KEYSTORE_B64 == '' }}
+        run: |
+          mkdir -p signing
+          keytool -genkeypair -v -keystore signing/release.keystore \
+            -alias tvlauncher -keyalg RSA -keysize 2048 -validity 10950 \
+            -storepass tvlauncher -keypass tvlauncher \
+            -dname "CN=TV Launcher, OU=Personal, O=muhammadrizos, C=UZ"
+          echo "ANDROID_KEYSTORE_FILE=$PWD/signing/release.keystore" >> "$GITHUB_ENV"
+          echo "::warning::Signing secrets are NOT set. This build uses a temporary key and will NOT install over other builds. Run setup-signing once, add the secrets, then rebuild."
 
-    lint {
-        abortOnError = false
-        checkReleaseBuilds = false
-    }
-}
+      - name: Build, test, lint
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'tvlauncher' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'tvlauncher' }}
+          ANDROID_KEY_ALIAS_PASSWORD: ${{ secrets.ANDROID_KEY_ALIAS_PASSWORD || 'tvlauncher' }}
+        run: |
+          VC=$(git rev-list --count HEAD)
+          echo "VERSION_CODE=$VC" >> "$GITHUB_ENV"
+          gradle --no-daemon assembleRelease testDebugUnitTest lint \
+            -PversionCode=$VC -PversionName=3.0.$VC --stacktrace
 
-dependencies {
-    // Test-only dependency; the app itself stays zero-dependency.
-    testImplementation("junit:junit:4.13.2")
-}
+      - name: Collect APK + checksum
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk dist/TVLauncher-${VERSION_CODE}.apk
+          cp app/build/outputs/apk/release/*.apk dist/TVLauncher-latest.apk
+          cd dist
+          sha256sum TVLauncher-${VERSION_CODE}.apk > SHA256SUMS.txt
+          printf 'versionCode=%s\nversionName=3.0.%s\n' "$VERSION_CODE" "$VERSION_CODE" > VERSION.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TVLauncher-apk
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
